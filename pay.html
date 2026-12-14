@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay - AMR SHOP</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:15px}
+  .box{background:#1e293b;padding:25px;border-radius:16px;width:100%;max-width:400px;text-align:center}
+  h2{margin-bottom:8px}
+  p{color:#94a3b8;font-size:14px;margin-bottom:15px}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#334155;color:#fff;font-size:16px;text-align:center;margin-bottom:12px}
+  button{width:100%;padding:14px;border:none;border-radius:10px;background:#22c55e;color:#000;font-weight:bold;font-size:16px;cursor:pointer}
+  button:disabled{background:#475569;color:#94a3b8;cursor:wait}
+  #msg{margin-top:12px;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>💳 AMR SHOP Pay</h2>
+    <p>Pay বাটনে চাপ দিলে Ekhoni পেমেন্ট পেজে নিয়া যাইবো</p>
+
+    <!-- orderCode এখানে থাকবো, চাইলে বদলাইতে পারবা -->
+    <input id="orderCodeInput" value="JV3gNtXKrVeESDwQ87Y0">
+    <button id="payBtn" onclick="payNow()">Pay Now →</button>
+    <div id="msg"></div>
+  </div>
+
+<script>
+  // 👇 এইখানে খালি তোমার আসল Worker-এর লিংকটা বসাও
+  const WORKER_URL = "https://pay.ghotimarket.com";
+
+  async function payNow(){
+    const btn = document.getElementById("payBtn");
+    const msg = document.getElementById("msg");
+    const orderCode = document.getElementById("orderCodeInput").value.trim();
+
+    if(!orderCode){
+      msg.textContent = "orderCode নাই বস!";
+      msg.style.color = "#f87171";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "লিংক বানাইতেছি... ⏳";
+    msg.textContent = "";
+    msg.style.color = "#fff";
+
+    try{
+      // 1. Worker-রে রিকোয়েস্ট পাঠাও
+      const res = await fetch(WORKER_URL + "/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderCode: orderCode })
+      });
+
+      const data = await res.json();
+
+      // 2. Worker যদি লিংক দেয়
+      if(data.success && data.paymentLink){
+        msg.textContent = "✅ লিংক পাইছি, পেমেন্ট পেজে যাইতেছি...";
+        msg.style.color = "#22c55e";
+
+        // 3. কাস্টমাররে ওই লিংকে রিডাইরেক্ট করো
+        window.location.href = data.paymentLink;
+      } else {
+        // 3. লিংক না পাইলে
+        msg.textContent = "❌ লিংক পাইলাম না। takas/" + orderCode + " এ amount আছে নি চেক করো।";
+        msg.style.color = "#f87171";
+        btn.disabled = false;
+        btn.textContent = "Pay Now →";
+        console.log("Worker Error:", data);
+      }
+
+    }catch(e){
+      msg.textContent = "❌ নেট / Worker-এ সমস্যা: " + e.message;
+      msg.style.color = "#f87171";
+      btn.disabled = false;
+      btn.textContent = "Pay Now →";
+    }
+  }
+</script>
+</body>
+</html>
