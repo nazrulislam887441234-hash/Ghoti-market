@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ghotimarket.app",
+      "sha256_cert_fingerprints":
+        ["0E:8D:79:8B:05:BA:EB:B9:CF:51:CE:98:AB:5E:E4:8F:08:4A:BA:10:E7:BE:B5:CC:E9:22:BA:67:35:CA:33:11"]
+    }
+  }
+]
